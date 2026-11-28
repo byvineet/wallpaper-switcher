@@ -1,0 +1,32 @@
+name: Build Wallpaper Switcher
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable-x86_64-pc-windows-msvc
+
+      - name: Fetch dependencies
+        shell: pwsh
+        run: cargo fetch --locked
+
+      - name: Build
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -File scripts/dev.ps1 -Action Build
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: wallpaper-switcher-windows
+          path: target/build-cache/release/wallpaper-switcher-gpu-candidate.exe
